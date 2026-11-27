@@ -27,8 +27,8 @@ cat > /etc/cron.d/beautybans << 'EOF'
 SHELL=/bin/bash
 PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
-*/5 * * * * root bash -c 'set -a && source /app/.env.runtime && cd /app && python manage.py expire_punishments' >> /var/log/cron.log 2>&1
-*/5 * * * * root bash -c 'set -a && source /app/.env.runtime && cd /app && python manage.py expire_admin_permissions' >> /var/log/cron.log 2>&1
+# Offset from LGSM monitor (*/5), run sequentially at lowest CPU priority so Django boot never starves hlds
+2-59/5 * * * * root nice -n 19 bash -c 'set -a && source /app/.env.runtime && cd /app && python manage.py expire_punishments && python manage.py expire_admin_permissions' >> /var/log/cron.log 2>&1
 EOF
 
 chmod 0644 /etc/cron.d/beautybans
